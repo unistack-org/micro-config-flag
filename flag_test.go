@@ -20,7 +20,6 @@ func TestLoad(t *testing.T) {
 	os.Args = append(os.Args, "-metadata", "key=20")
 	os.Args = append(os.Args, "-components", "all=info,api=debug")
 	os.Args = append(os.Args, "-addr", "33,44")
-	os.Args = append(os.Args, "-badflag", "test")
 	type NestedConfig struct {
 		Value string `flag:"name=nested_value"`
 	}

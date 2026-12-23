@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"reflect"
 	"strings"
@@ -83,7 +84,7 @@ func (c *flagConfig) Init(opts ...config.Option) error {
 		if vi == nil {
 			continue
 		}
-		if f := flag.Lookup(fn); f != nil {
+		if f := c.fset.Lookup(fn); f != nil {
 			return nil
 		}
 
@@ -172,8 +173,21 @@ func (c *flagConfig) Load(ctx context.Context, opts ...config.LoadOption) error 
 	}
 
 	// TODO: allow merge, append and so
-	flag.Parse()
+	if err := c.fset.Parse(os.Args[1:]); err != nil {
+		return err
+	}
 
+	return nil
+}
+
+// Parse parses the given arguments into the config's flag set and populates
+// the bound struct. It is the subcommand-aware counterpart to Load: instead
+// of parsing os.Args[1:] via the global flag package, it parses an explicit
+// argument slice on the config's own FlagSet.
+func (c *flagConfig) Parse(args []string) error {
+	if err := c.fset.Parse(args); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -206,6 +220,17 @@ func (c *flagConfig) Watch(ctx context.Context, opts ...config.WatchOption) (con
 }
 
 func (c *flagConfig) usage() {
+	if c.name == "" {
+		fmt.Fprintf(c.fset.Output(), "Usage:\n")
+	} else {
+		fmt.Fprintf(c.fset.Output(), "Usage of %s:\n", c.name)
+	}
+	c.usageFlags(c.fset.Output())
+}
+
+// usageFlags writes the flag listing (names, types, descriptions and
+// defaults) to w.
+func (c *flagConfig) usageFlags(w io.Writer) {
 	mapDelim := DefaultMapDelim
 	sliceDelim := DefaultSliceDelim
 
@@ -216,12 +241,6 @@ func (c *flagConfig) usage() {
 		if d, ok := c.opts.Context.Value(sliceDelimKey{}).(string); ok {
 			sliceDelim = d
 		}
-	}
-
-	if c.name == "" {
-		fmt.Fprintf(c.fset.Output(), "Usage:\n")
-	} else {
-		fmt.Fprintf(c.fset.Output(), "Usage of %s:\n", c.name)
 	}
 
 	c.fset.VisitAll(func(f *flag.Flag) {
@@ -270,7 +289,7 @@ func (c *flagConfig) usage() {
 			fmt.Fprintf(&b, " (default %q current %q)", f.DefValue, f.Value)
 		}
 
-		fmt.Fprint(c.fset.Output(), b.String(), "\n")
+		fmt.Fprint(w, b.String(), "\n")
 	})
 }
 

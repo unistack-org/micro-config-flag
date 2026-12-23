@@ -1,7 +1,6 @@
 package flag
 
 import (
-	"flag"
 	"fmt"
 	"reflect"
 	"strconv"
@@ -183,7 +182,7 @@ func (c *flagConfig) flagSlice(v reflect.Value, fn, fv, fd string) error {
 	if err := mp.Set(fv); err != nil {
 		return err
 	}
-	flag.Var(mp, fn, fd)
+	c.fset.Var(mp, fn, fd)
 	return nil
 }
 
@@ -199,7 +198,7 @@ func (c *flagConfig) flagMap(v reflect.Value, fn, fv, fd string) error {
 	if err := mp.Set(fv); err != nil {
 		return err
 	}
-	flag.Var(mp, fn, fd)
+	c.fset.Var(mp, fn, fd)
 	return nil
 }
 
@@ -213,7 +212,7 @@ func (c *flagConfig) flagTime(v reflect.Value, fn, fv, fd string) error {
 	if format == "" {
 		return ErrInvalidValue
 	}
-	flag.Func(fn, fd, func(s string) error {
+	c.fset.Func(fn, fd, func(s string) error {
 		t, err := time.Parse(s, format)
 		if err != nil {
 			return err
@@ -234,7 +233,7 @@ func (c *flagConfig) flagDuration(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.DurationVar(nv, fn, i, fd)
+	c.fset.DurationVar(nv, fn, i, fd)
 	return nil
 }
 
@@ -247,7 +246,7 @@ func (c *flagConfig) flagBool(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.BoolVar(nv, fn, i, fd)
+	c.fset.BoolVar(nv, fn, i, fd)
 	return nil
 }
 
@@ -256,7 +255,7 @@ func (c *flagConfig) flagString(v reflect.Value, fn, fv, fd string) error {
 	if !ok {
 		return ErrInvalidValue
 	}
-	flag.StringVar(nv, fn, fv, fd)
+	c.fset.StringVar(nv, fn, fv, fd)
 	return nil
 }
 
@@ -269,7 +268,7 @@ func (c *flagConfig) flagInt(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.IntVar(nv, fn, int(i), fv)
+	c.fset.IntVar(nv, fn, int(i), fv)
 	return nil
 }
 
@@ -282,7 +281,7 @@ func (c *flagConfig) flagInt64(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.Int64Var(nv, fn, int64(i), fv)
+	c.fset.Int64Var(nv, fn, int64(i), fd)
 	return nil
 }
 
@@ -295,7 +294,7 @@ func (c *flagConfig) flagUint(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.UintVar(nv, fn, uint(i), fv)
+	c.fset.UintVar(nv, fn, uint(i), fd)
 	return nil
 }
 
@@ -308,7 +307,7 @@ func (c *flagConfig) flagUint64(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.Uint64Var(nv, fn, uint64(i), fv)
+	c.fset.Uint64Var(nv, fn, uint64(i), fd)
 	return nil
 }
 
@@ -321,7 +320,7 @@ func (c *flagConfig) flagFloat64(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	flag.Float64Var(nv, fn, float64(i), fv)
+	c.fset.Float64Var(nv, fn, float64(i), fd)
 	return nil
 }
 
