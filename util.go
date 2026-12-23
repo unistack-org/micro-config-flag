@@ -268,7 +268,7 @@ func (c *flagConfig) flagInt(v reflect.Value, fn, fv, fd string) error {
 	if err != nil {
 		return err
 	}
-	c.fset.IntVar(nv, fn, int(i), fv)
+	c.fset.IntVar(nv, fn, int(i), fd)
 	return nil
 }
 
